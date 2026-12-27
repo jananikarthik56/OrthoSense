@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrthoSense — Joint Ventures</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">O</div><div><b>OrthoSense</b><small>by Joint Ventures</small></div></div>
+    <nav>
+      <button class="nav active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+      <button class="nav" data-page="screening">＋ <span>New Screening</span></button>
+      <button class="nav" data-page="movement">◉ <span>Movement Assessment</span></button>
+      <button class="nav" data-page="results">✓ <span>Screening Results</span></button>
+    </nav>
+    <div class="side-note">AI-assisted screening<br><span>Decision support · not diagnosis</span></div>
+  </aside>
+
+  <main>
+    <header><div><h1 id="pageTitle">Good morning</h1><p id="pageSub">Welcome to your screening workspace.</p></div>
+      <div class="status"><span></span> Local mode</div></header>
+
+    <section id="dashboard" class="page active">
+      <div class="hero"><div><div class="eyebrow">SMARTER SCREENING</div><h2>Earlier action starts<br>with better signals.</h2><p>Combine patient-reported symptoms with wearable movement data to support early screening.</p><button class="primary" onclick="show('screening')">Start New Screening →</button></div><div class="hero-art">O</div></div>
+      <div class="cards">
+        <div class="card"><small>SCREENINGS</small><strong id="dashScreenings">—</strong><span>No records yet</span></div>
+        <div class="card"><small>MOVEMENT</small><strong>Ready</strong><span>Sensor connection available</span></div>
+        <div class="card"><small>REFERRALS</small><strong>—</strong><span>No records yet</span></div>
+      </div>
+    </section>
+
+    <section id="screening" class="page">
+      <div class="section-head"><div><div class="eyebrow">NEW SCREENING</div><h2>Patient & symptom assessment</h2></div><div class="step">Step <b id="stepNo">1</b> / 3</div></div>
+      <div class="panel">
+        <div class="steps"><span class="on">1 Patient</span><span>2 Symptoms</span><span>3 Review</span></div>
+        <form id="patientForm">
+          <div class="grid">
+            <label>Patient ID<input id="patient_code" required placeholder="e.g. OS-001"></label>
+            <label>Full name<input id="name" required placeholder="Patient name"></label>
+            <label>Age<input id="age" type="number" min="1" max="120"></label>
+            <label>Sex<select id="sex"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+            <label>Village / Location<input id="location"></label>
+            <label>Contact number<input id="contact"></label>
+          </div>
+          <button class="primary" type="submit">Continue to Symptoms →</button>
+        </form>
+
+        <form id="qForm" class="hidden">
+          <div class="qgrid">
+            <label>Joint pain? <select id="pain"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Pain severity (0–10)<input id="pain_severity" type="number" min="0" max="10" value="0"></label>
+            <label>Pain while walking? <select id="walking"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Difficulty climbing stairs? <select id="stairs"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Morning stiffness? <select id="stiffness"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Stiffness after inactivity? <select id="inactivity_stiffness"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Difficulty standing? <select id="standing"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Reduced mobility? <select id="mobility"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Previous joint injury? <select id="injury"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Previous joint surgery? <select id="surgery"><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Symptom duration<select id="duration"><option>Less than 1 month</option><option>1–3 months</option><option>3–6 months</option><option>More than 6 months</option></select></label>
+          </div>
+          <label>Healthcare worker notes<textarea id="notes" rows="3" placeholder="Optional observations"></textarea></label>
+          <button class="primary" type="submit">Save & Continue →</button>
+        </form>
+
+        <div id="review" class="hidden">
+          <div class="review-box"><b>Assessment ready</b><p>Patient and symptom information has been saved. Start the movement assessment to collect real MPU6050 data.</p></div>
+          <button class="primary" onclick="show('movement')">Go to Movement Assessment →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="movement" class="page">
+      <div class="section-head"><div><div class="eyebrow">MOVEMENT ASSESSMENT</div><h2>OrthoSense Sensor Unit</h2><p>Arduino Nano + MPU6050 via USB Serial</p></div><div id="deviceBadge" class="badge off">● Disconnected</div></div>
+      <div class="panel">
+        <div class="sensorbar"><div><b>Sensor connection</b><p id="sensorMsg">Select the Arduino COM port and connect the sensor.</p></div><div class="connectrow"><select id="port"></select><button class="secondary" onclick="connectSensor()">Connect Sensor</button></div></div>
+        <div class="livegrid">
+          <div class="metric"><small>ACCELEROMETER</small><div><b id="ax">—</b><span>m/s² X</span></div><div><b id="ay">—</b><span>m/s² Y</span></div><div><b id="az">—</b><span>m/s² Z</span></div></div>
+          <div class="metric"><small>GYROSCOPE</small><div><b id="gx">—</b><span>rad/s X</span></div><div><b id="gy">—</b><span>rad/s Y</span></div><div><b id="gz">—</b><span>rad/s Z</span></div></div>
+        </div>
+        <div class="chart"><div class="chartline"></div><span>Live movement signal will appear here during assessment.</span></div>
+        <div class="actions"><button class="primary" onclick="startMovement()">Start Assessment</button><button class="secondary" onclick="stopMovement()">Stop</button><button class="secondary" onclick="analyze()">Generate Screening Review</button></div>
+      </div>
+    </section>
+
+    <section id="results" class="page">
+      <div class="section-head"><div><div class="eyebrow">SCREENING RESULTS</div><h2>AI-assisted screening review</h2></div></div>
+      <div class="result panel">
+        <div class="result-icon">✓</div><div><div class="eyebrow">SCREENING SUPPORT</div><h2 id="resultLevel">Awaiting assessment</h2><p id="resultText">Complete the patient questionnaire and movement assessment, then generate the screening review.</p></div>
+      </div>
+      <div class="disclaimer">OrthoSense supports early screening and healthcare-worker decision support. It does not provide a medical diagnosis.</div>
+    </section>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
